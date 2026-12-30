@@ -1,0 +1,92 @@
+<% layout("/layouts/boilerplate")%>
+<script>
+    const maptoken='<%=process.env.MAP_API%>';
+    const listing=<%-JSON.stringify(data)%>;
+</script>
+<body>
+    <h3 style="text-align: center; margin-top:10px "><b><%=data.title%></b><br></h3>
+    <div class="row">
+        <div class="col-8 offset-3">
+            <div class="card listing-card" style="width:35rem;">
+                <img src="<%=data.image.url%>" class="card-img-top show-img" alt="listing_image">
+                <div class="card-body">
+                    <p class="card-text">
+                    <p>Owend by <i><%=data.owner.username%></i></p>
+                    <p><%=data.description%></p>
+                    &#8377;<%=data.price.toLocaleString("en-IN")%>
+                    <p><%=data.location%></p>
+                    <p><%=data.country%></p>
+                    </p>
+                    <% if(curruser&&curruser._id.equals(data.owner._id)) {%>
+                <div class="col-5 btns">
+                    <form method="GET" action="/listing/<%=data._id%>/edit">
+                        <button class="btn btn-danger">Edit</button>
+                    </form>
+                    <br>
+                    <form method="POST" action="/listing/<%=data._id%>?_method=DELETE">
+                        <button class="btn btn-dark">Delete</button>
+                 </form>
+                </div>  
+                <% } %>
+                <br>
+                <div >
+                     <% if(curruser) {%>
+                    <h4>Leave a Review</h4>
+                    <form method="post" action="/listing/<%=data.id%>/reviews" novalidate class="needs-validation">
+                       
+                        <div class="mb-3 mt-3">
+                            <label for="rating" class="form-label">Rating</label>
+                            <fieldset class="starability-slot">
+                                <input type="radio" id="first-rate1" name="review[rating]" value="1" checked />
+                                <label for="first-rate1" title="Terrible">1 star</label>
+                                <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                                <label for="first-rate2" title="Not good">2 stars</label>
+                                <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                                <label for="first-rate3" title="Average">3 stars</label>
+                                <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                                <label for="first-rate4" title="Very good">4 stars</label>
+                                <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                                <label for="first-rate5" title="Amazing">5 stars</label>
+                            </fieldset>
+                            <label for="comment" class="form-label">Comments</label>
+                            <textarea name="review[comment]"
+                            id="comment"
+                            cols="80"
+                            row="8"
+                            class="form-control"
+                            required></textarea>
+                            <div class="invalid-feedback">Add comment for review</div>
+                        </div>
+                        <button class="btn btn-outline-dark">Submit</button>
+                       
+                    </form> <% } %>        
+                </div>            
+                </div> 
+            </div>
+            <hr>
+            <% if(data.reviews.length>0) {%>
+                 <p><b>All Reviews</b><p>
+                 <div class="row" >      
+                 <% for(review of data.reviews){%>
+                    <div class="card col-5 m-3" style="border:2px solid black ">
+                    <div class="card-body">
+                    <h5 class="card-title"><%=review.author.username%></h5>
+                    <p class="card-text"><%=review.comment%></p>
+                    <p class="starability-result card-text" data-rating=<%=review.rating%>></p>
+                    <form method="POST" action="/listing/<%=data._id%>/reviews/<%=review._id%>?_method=DELETE">
+                        <button class="btn btn-dark">Delete</button>
+                    </form>
+                    </div>
+                    </div>
+                 <%}%>     
+            </div>
+            <% } %>
+            <div class="col-8 ">
+                <h3>Where you will be</h3>
+            <div id="map"></div>
+            </div>
+        </div>
+  </div>
+ <script src="/js/map.js"></script> 
+</body>
+
